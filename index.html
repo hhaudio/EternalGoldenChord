@@ -1,0 +1,282 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eternal Golden Chord</title>
+  <style>
+    :root {
+      --fg: #111;
+      --bg: #fff;
+      --muted: #777;
+      --line: #ddd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      /*font-family: system-ui, sans-serif;*/
+      font-family: "Courier New", Courier, monospace;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    button,
+    summary {
+      font: inherit;
+    }
+
+    #topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: 1px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    button:active,
+    button.walking {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    #corridor-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 34px 0 28px;
+      margin-bottom: 18px;
+    }
+
+    #corridor {
+      position: relative;
+      height: 180px;
+      width: 100%;
+    }
+
+    .speaker {
+      position: absolute;
+      top: 20px;
+      transform: translateX(-50%);
+      text-align: center;
+      width: 110px;
+      pointer-events: none;
+    }
+
+    .speaker-icon {
+      font-size: 34px;
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+
+    .speaker-frequency {
+      margin-top: 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    #listener {
+      position: absolute;
+      top: 92px;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #listener-icon {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    #listener-position {
+      margin-top: 4px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin-top: 12px;
+      max-width: 760px;
+    }
+
+    summary {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .control-group {
+      margin: 18px 0 24px;
+    }
+
+    .control-group h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .control-group label {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 90px;
+      gap: 6px 14px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .control-group input[type="range"] {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+
+    .control-group span {
+      text-align: right;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    #readout,
+    #performance {
+      margin-top: 18px;
+      font-family: "Courier New", Courier, monospace;
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    #performance {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="topbar">
+    <button id="start">Start Audio</button>
+    <button id="walk-left">← Walk Left</button>
+    <button id="walk-right">Walk Right →</button>
+  </div>
+
+  <div id="corridor-wrap">
+    <div id="corridor">
+      <div id="listener">
+        <div id="listener-icon">▼</div>
+        <div id="listener-position">0.000</div>
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Tweak Parameters</summary>
+
+    <div class="control-group">
+      <h3>Movement</h3>
+
+      <label>
+        Walk speed
+        <span id="walk-speed-value"></span>
+        <input id="walk-speed" type="range" min="0.05" max="3" step="0.05">
+      </label>
+    </div>
+
+    <div class="control-group">
+      <h3>Direct sound</h3>
+
+      <label>
+        Listener offset from speaker baffle
+        <span id="direct-offset-value"></span>
+        <input id="direct-offset" type="range" min="0.25" max="6" step="0.05">
+      </label>
+
+      <label>
+        Directivity half-angle
+        <span id="direct-angle-value"></span>
+        <input id="direct-angle" type="range" min="10" max="90" step="1">
+      </label>
+
+      <label>
+        Directivity power
+        <span id="direct-power-value"></span>
+        <input id="direct-power" type="range" min="0.5" max="12" step="0.1">
+      </label>
+
+      <label>
+        Rear / outside-lobe direct gain
+        <span id="rear-gain-value"></span>
+        <input id="rear-gain" type="range" min="0" max="0.25" step="0.001">
+      </label>
+    </div>
+
+    <div class="control-group">
+      <h3>Early reflections</h3>
+
+      <label>
+        Wall reflection
+        <span id="wall-reflection-value"></span>
+        <input id="wall-reflection" type="range" min="0" max="1" step="0.01">
+      </label>
+
+      <label>
+        Floor reflection
+        <span id="floor-reflection-value"></span>
+        <input id="floor-reflection" type="range" min="0" max="1" step="0.01">
+      </label>
+
+      <label>
+        Ceiling reflection
+        <span id="ceiling-reflection-value"></span>
+        <input id="ceiling-reflection" type="range" min="0" max="1" step="0.01">
+      </label>
+    </div>
+
+    <div class="control-group">
+      <h3>Late reverb</h3>
+
+      <label>
+        Reverb send
+        <span id="reverb-send-value"></span>
+        <input id="reverb-send" type="range" min="0" max="0.5" step="0.005">
+      </label>
+
+      <label>
+        Reverb feedback
+        <span id="reverb-feedback-value"></span>
+        <input id="reverb-feedback" type="range" min="0" max="0.96" step="0.005">
+      </label>
+
+      <label>
+        Reverb damping
+        <span id="reverb-damping-value"></span>
+        <input id="reverb-damping" type="range" min="300" max="12000" step="50">
+      </label>
+
+      <label>
+        Reverb output gain
+        <span id="reverb-output-value"></span>
+        <input id="reverb-output" type="range" min="0" max="1" step="0.01">
+      </label>
+    </div>
+  </details>
+
+  <details>
+    <summary>Debug</summary>
+    <div id="readout"></div>
+    <div id="performance"></div>
+  </details>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
